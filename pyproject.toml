@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "capcut-prep"
+version = "0.1.0"
+description = "Asset preparation tools for CapCut template creators: photo prep, captions, preview checks, save-ratio tracking"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+keywords = ["capcut", "template", "creator", "video", "tiktok", "cli"]
+dependencies = ["Pillow>=10"]
+
+[project.scripts]
+capcut-prep = "capcut_prep.cli:main"
+
+[tool.setuptools]
+packages = ["capcut_prep"]

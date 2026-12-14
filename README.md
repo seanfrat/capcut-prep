@@ -1,0 +1,82 @@
+# capcut-prep
+
+Asset-preparation tools for CapCut template creators. Prepare your photos,
+captions, preview checks and save-ratio stats from the terminal — then do the
+creative work in CapCut itself.
+
+> Independent community project. Not affiliated with, sponsored by, or
+> endorsed by CapCut, JianYing, or ByteDance Ltd. This tool only processes
+> your own local files. It never logs into, scrapes, or automates CapCut or
+> TikTok, and it never publishes anything for you.
+
+## Why
+
+Template income follows exports, and exports follow saves. The templates that
+win share a formula: trivial input (2 photos, 1 clip), 15–19 seconds, one
+visual trick, a minimal caption. The boring preparation around that formula —
+cropping photos to the exact canvas, naming placeholders, writing captions,
+checking the preview file, tracking save ratios — is what this tool removes.
+
+## Install
+
+```bash
+pip install capcut-prep
+```
+
+Requires Python 3.10+. The `check` command also uses `ffprobe` from
+[FFmpeg](https://ffmpeg.org/) (macOS: `brew install ffmpeg`,
+Windows: `winget install ffmpeg`).
+
+## Usage
+
+Prepare a folder of photos for a 9:16 template (center-crop to 1080×1920,
+renamed `photo-01.jpg`, `photo-02.jpg`, ... in filename order):
+
+```bash
+capcut-prep photos ./my-photos ./prepared
+```
+
+Generate a preview caption with hashtags:
+
+```bash
+capcut-prep caption --type recap --name "2026 Is Over"
+# Try this template | 2026 Is Over
+# #CapCut #capcutpioneer #pioneertemplate #2026recap #fyp
+```
+
+Template types: `recap`, `beat`, `velocity`, `entrance`, `year`.
+Add niche tags with `--tag`.
+
+Check a preview video before publishing (resolution, duration, audio):
+
+```bash
+capcut-prep check preview.mp4
+```
+
+Track the number that actually matters — saves ÷ likes — and log readings
+over time:
+
+```bash
+capcut-prep ratio --likes 7813 --saves 3461 --shares 620 \
+  --template "2026 recap" --log stats.csv
+# save ratio: 44.3% - strong - in the band of proven template winners
+```
+
+## Roadmap
+
+- [ ] Placeholder label overlays ("Photo 1", "Photo 2") burned into prepared photos
+- [ ] Month-by-month recap photo sorter (12 slots, calendar order)
+- [ ] Loudness check for preview audio
+- [ ] Vietnamese caption presets
+
+## Tiếng Việt
+
+capcut-prep giúp creator template CapCut chuẩn bị asset nhanh hơn: cắt ảnh
+hàng loạt về đúng khổ 1080×1920 và đổi tên photo-01, photo-02...; tạo caption
++ hashtag theo loại template; kiểm tra file preview trước khi đăng; theo dõi
+tỉ lệ save/like — chỉ số quyết định template có được dùng lại hay không.
+Tool chỉ xử lý file của chính bạn, không đăng nhập hay tự động hoá CapCut/TikTok.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
