@@ -17,10 +17,32 @@ visual trick, a minimal caption. The boring preparation around that formula —
 cropping photos to the exact canvas, naming placeholders, writing captions,
 checking the preview file, tracking save ratios — is what this tool removes.
 
+## Demo
+
+A real session, preparing assets for a 2-photo beat template and checking
+how a published template is performing:
+
+```console
+$ capcut-prep photos ./my-photos ./prepared
+prepared/photo-01.jpg
+prepared/photo-02.jpg
+prepared/photo-03.jpg
+3 photo(s) prepared at 1080x1920
+
+$ capcut-prep caption --type beat --name "2 Photo Beat"
+2 Photo Beat | Try this template
+#CapCut #pioneertemplate #capcutpioneer #beat #fyp
+
+$ capcut-prep ratio --likes 141800 --saves 36517 --template "BEAT 2 ANH CUON"
+save ratio: 25.8% - strong - in the band of proven template winners
+```
+
 ## Install
 
+From GitHub (PyPI release coming soon):
+
 ```bash
-pip install capcut-prep
+pip install git+https://github.com/seanfrat/capcut-prep
 ```
 
 Requires Python 3.10+. The `check` command also uses `ffprobe` from
