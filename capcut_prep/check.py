@@ -13,6 +13,8 @@ from pathlib import Path
 
 def probe(path: str | Path) -> dict:
     """Return ffprobe metadata for a media file as a dict."""
+    if not Path(path).is_file():
+        raise FileNotFoundError(f"video file not found: {path}")
     if shutil.which("ffprobe") is None:
         raise RuntimeError(
             "ffprobe not found - install FFmpeg first "

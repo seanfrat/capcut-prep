@@ -49,6 +49,16 @@ def main(argv: list[str] | None = None) -> int:
 
     args = parser.parse_args(argv)
 
+    try:
+        return run(args, parser)
+    except (FileNotFoundError, RuntimeError, ValueError) as exc:
+        # A creator mistyping a path should get one clear line, not a
+        # Python traceback.
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+
+
+def run(args, parser) -> int:
     if args.command == "photos":
         done = prepare_folder(args.src, args.out)
         for path in done:

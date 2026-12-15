@@ -13,8 +13,8 @@ TEMPLATE_TYPES = {
     },
     "beat": {
         "cta": "{name} | Try this template",
-        "hashtags": ["#capcut", "#CapCut", "#pioneertemplate",
-                     "#capcutpioneer", "#beat"],
+        "hashtags": ["#CapCut", "#pioneertemplate",
+                     "#capcutpioneer", "#beat", "#fyp"],
     },
     "velocity": {
         "cta": "{name}",
@@ -52,8 +52,10 @@ def make_caption(template_type: str, name: str, extra_tags: list[str] | None = N
     spec = TEMPLATE_TYPES[template_type]
     line = spec["cta"].format(name=name.strip())
     tags = list(spec["hashtags"])
+    seen = {tag.lower() for tag in tags}
     for tag in extra_tags or []:
         tag = tag if tag.startswith("#") else f"#{tag}"
-        if tag not in tags:
+        if tag.lower() not in seen:
             tags.append(tag)
+            seen.add(tag.lower())
     return f"{line}\n{' '.join(tags)}"
