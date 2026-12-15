@@ -39,10 +39,8 @@ save ratio: 25.8% - strong - in the band of proven template winners
 
 ## Install
 
-From GitHub (PyPI release coming soon):
-
 ```bash
-pip install git+https://github.com/seanfrat/capcut-prep
+pip install capcut-prep
 ```
 
 Requires Python 3.10+. The `check` command also uses `ffprobe` from
