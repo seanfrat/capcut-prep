@@ -54,6 +54,18 @@ renamed `photo-01.jpg`, `photo-02.jpg`, ... in filename order):
 
 ```bash
 capcut-prep photos ./my-photos ./prepared
+capcut-prep photos ./my-photos ./prepared --label   # burn in "Photo 1", "Photo 2", ...
+```
+
+iPhone HEIC photos work with the optional extra:
+`pip install "capcut-prep[heic]"`. Without it, HEIC files are reported
+with a warning instead of being silently skipped.
+
+Prepare a year-end recap: one photo per calendar month (by capture date),
+named `month-01.jpg` ... `month-12.jpg`, missing months reported:
+
+```bash
+capcut-prep recap ./camera-roll ./recap --label
 ```
 
 Generate a preview caption with hashtags:
@@ -65,7 +77,7 @@ capcut-prep caption --type recap --name "2026 Is Over"
 ```
 
 Template types: `recap`, `beat`, `velocity`, `entrance`, `year`.
-Add niche tags with `--tag`.
+Add niche tags with `--tag`. Vietnamese presets: `--lang vi`.
 
 Check a preview video before publishing (resolution, duration, audio):
 
@@ -84,10 +96,11 @@ capcut-prep ratio --likes 7813 --saves 3461 --shares 620 \
 
 ## Roadmap
 
-- [ ] Placeholder label overlays ("Photo 1", "Photo 2") burned into prepared photos
-- [ ] Month-by-month recap photo sorter (12 slots, calendar order)
+- [x] Placeholder label overlays ("Photo 1", "Photo 2") burned into prepared photos
+- [x] Month-by-month recap photo sorter (12 slots, calendar order)
+- [x] Vietnamese caption presets (`--lang vi`)
+- [x] HEIC/HEIF support via `pip install "capcut-prep[heic]"`
 - [ ] Loudness check for preview audio
-- [ ] Vietnamese caption presets
 
 ## Tiếng Việt
 

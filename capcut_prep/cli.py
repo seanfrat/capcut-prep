@@ -7,6 +7,7 @@ from . import __version__
 from .caption import TEMPLATE_TYPES, make_caption
 from .check import check_video
 from .photos import prepare_folder
+from .recap import sort_recap
 from .ratio import log_reading, save_ratio, verdict
 
 
@@ -24,6 +25,17 @@ def main(argv: list[str] | None = None) -> int:
         "photos", help="batch-crop photos to 1080x1920 as photo-01.jpg, ...")
     p_photos.add_argument("src", help="folder with your source photos")
     p_photos.add_argument("out", help="output folder for prepared photos")
+    p_photos.add_argument("--label", action="store_true",
+                          help='burn "Photo 1", "Photo 2", ... into each '
+                               "prepared photo")
+
+    p_recap = sub.add_parser(
+        "recap", help="pick one photo per month for a year recap template")
+    p_recap.add_argument("src", help="folder with your photos")
+    p_recap.add_argument("out", help="output folder for month-01.jpg, ...")
+    p_recap.add_argument("--label", action="store_true",
+                         help='burn "Month 1", "Month 2", ... into each '
+                              "prepared photo")
 
     p_caption = sub.add_parser(
         "caption", help="generate a preview caption + hashtags")
@@ -31,6 +43,8 @@ def main(argv: list[str] | None = None) -> int:
                            choices=sorted(TEMPLATE_TYPES),
                            help="template type")
     p_caption.add_argument("--name", required=True, help="template name")
+    p_caption.add_argument("--lang", choices=["en", "vi"], default="en",
+                           help="caption language preset (default: en)")
     p_caption.add_argument("--tag", action="append", default=[],
                            help="extra niche hashtag (repeatable)")
 
@@ -60,12 +74,20 @@ def main(argv: list[str] | None = None) -> int:
 
 def run(args, parser) -> int:
     if args.command == "photos":
-        done = prepare_folder(args.src, args.out)
+        done = prepare_folder(args.src, args.out, label=args.label)
         for path in done:
             print(path)
         print(f"{len(done)} photo(s) prepared at 1080x1920")
+    elif args.command == "recap":
+        done = sort_recap(args.src, args.out, label=args.label)
+        for month in sorted(done):
+            print(done[month])
+        missing = [m for m in range(1, 13) if m not in done]
+        print(f"{len(done)} month(s) prepared at 1080x1920"
+              + (f"; missing: {', '.join(f'{m:02d}' for m in missing)}"
+                 if missing else "; all 12 months covered"))
     elif args.command == "caption":
-        print(make_caption(args.type, args.name, args.tag))
+        print(make_caption(args.type, args.name, args.tag, lang=args.lang))
     elif args.command == "check":
         findings = check_video(args.video)
         if findings:

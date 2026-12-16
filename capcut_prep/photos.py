@@ -9,15 +9,28 @@ import re
 import sys
 from pathlib import Path
 
-from PIL import Image, ImageOps, UnidentifiedImageError
+from PIL import Image, ImageDraw, ImageFont, ImageOps, UnidentifiedImageError
 
 CANVAS = (1080, 1920)
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp"}
+
+# HEIC/HEIF (the iPhone default) works when the optional extra is
+# installed: pip install "capcut-prep[heic]". Without it those files are
+# reported loudly below, never silently dropped (see issue #2).
+try:
+    from pillow_heif import register_heif_opener
+
+    register_heif_opener()
+    HEIC_SUPPORTED = True
+    IMAGE_SUFFIXES |= {".heic", ".heif"}
+except ImportError:  # pragma: no cover - depends on install extras
+    HEIC_SUPPORTED = False
 # Image formats creators actually have on their phones that Pillow cannot
 # open out of the box. Files like these must never vanish silently: a
 # missing photo in a beat template is a broken template.
-UNSUPPORTED_IMAGE_SUFFIXES = {".heic", ".heif", ".avif", ".tif", ".tiff",
-                              ".bmp", ".gif"}
+UNSUPPORTED_IMAGE_SUFFIXES = {".avif", ".tif", ".tiff", ".bmp", ".gif"}
+if not HEIC_SUPPORTED:
+    UNSUPPORTED_IMAGE_SUFFIXES |= {".heic", ".heif"}
 
 
 def natural_key(path: Path) -> list:
@@ -30,18 +43,44 @@ def natural_key(path: Path) -> list:
             for part in re.split(r"(\d+)", path.name)]
 
 
-def prepare_photo(src: Path, dst: Path, size: tuple[int, int] = CANVAS) -> Path:
+def burn_label(img: Image.Image, text: str) -> Image.Image:
+    """Burn a placeholder label ("Photo 1") into the bottom of an image.
+
+    Template previews read better when each placeholder slot is named on
+    the photo itself, so users instantly see which of their photos goes
+    where. A translucent dark band keeps the label readable on any photo.
+    """
+    img = img.convert("RGB")
+    width, height = img.size
+    font_size = max(28, width // 14)
+    try:
+        font = ImageFont.load_default(size=font_size)
+    except TypeError:  # very old Pillow without sized default font
+        font = ImageFont.load_default()
+    draw = ImageDraw.Draw(img, "RGBA")
+    band_h = int(font_size * 1.9)
+    draw.rectangle([0, height - band_h, width, height], fill=(0, 0, 0, 140))
+    draw.text((width // 2, height - band_h // 2), text, font=font,
+              fill=(255, 255, 255), anchor="mm")
+    return img
+
+
+def prepare_photo(src: Path, dst: Path, size: tuple[int, int] = CANVAS,
+                  label: str | None = None) -> Path:
     """Center-crop one image to the canvas aspect and resize to fit."""
     with Image.open(src) as img:
         img = ImageOps.exif_transpose(img).convert("RGB")
         fitted = ImageOps.fit(img, size, method=Image.LANCZOS)
+        if label:
+            fitted = burn_label(fitted, label)
         dst.parent.mkdir(parents=True, exist_ok=True)
         fitted.save(dst, "JPEG", quality=92)
     return dst
 
 
 def prepare_folder(src_dir: str | Path, out_dir: str | Path,
-                   size: tuple[int, int] = CANVAS) -> list[Path]:
+                   size: tuple[int, int] = CANVAS,
+                   label: bool = False) -> list[Path]:
     """Prepare every image in a folder, renamed photo-01.jpg, photo-02.jpg...
 
     Files are processed in natural filename order (IMG_2 before IMG_10) so
@@ -58,16 +97,21 @@ def prepare_folder(src_dir: str | Path, out_dir: str | Path,
     images = [p for p in files if p.suffix.lower() in IMAGE_SUFFIXES]
     for skipped in files:
         if skipped.suffix.lower() in UNSUPPORTED_IMAGE_SUFFIXES:
+            hint = ("install HEIC support with: "
+                    'pip install "capcut-prep[heic]"'
+                    if skipped.suffix.lower() in {".heic", ".heif"}
+                    else "convert it to JPG/PNG first")
             print(f"warning: skipping {skipped.name} - "
-                  f"{skipped.suffix.lower()} is not supported yet; "
-                  "convert it to JPG/PNG first", file=sys.stderr)
+                  f"{skipped.suffix.lower()} is not supported yet; {hint}",
+                  file=sys.stderr)
     if not images:
         raise FileNotFoundError(f"no supported images found in {src}")
     results = []
     for image in images:
         dst = out / f"photo-{len(results) + 1:02d}.jpg"
         try:
-            results.append(prepare_photo(image, dst, size))
+            text = f"Photo {len(results) + 1}" if label else None
+            results.append(prepare_photo(image, dst, size, label=text))
         except (UnidentifiedImageError, OSError) as exc:
             print(f"warning: skipping {image.name} - cannot read it ({exc})",
                   file=sys.stderr)

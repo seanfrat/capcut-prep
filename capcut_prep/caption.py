@@ -35,21 +35,60 @@ TEMPLATE_TYPES = {
 }
 
 
-def make_caption(template_type: str, name: str, extra_tags: list[str] | None = None) -> str:
+# Vietnamese presets: same minimal pattern, written the way Vietnamese
+# creators actually caption template previews.
+TEMPLATE_TYPES_VI = {
+    "recap": {
+        "cta": "Thử template này | {name}",
+        "hashtags": ["#CapCut", "#capcutpioneer", "#pioneertemplate",
+                     "#tongket2026", "#xuhuong"],
+    },
+    "beat": {
+        "cta": "{name} | Thử template này nhé",
+        "hashtags": ["#CapCut", "#pioneertemplate", "#capcutpioneer",
+                     "#beat", "#xuhuong"],
+    },
+    "velocity": {
+        "cta": "{name}",
+        "hashtags": ["#CapCut", "#xuhuong", "#template", "#viral",
+                     "#velocity"],
+    },
+    "entrance": {
+        "cta": "{name}! Thử template CapCut này nhé. "
+               "Bấm nút template bên dưới",
+        "hashtags": ["#capcuttemplate", "#maincharacter", "#viraltrend",
+                     "#capcut", "#capcutpioneer"],
+    },
+    "year": {
+        "cta": "Thử template này | {name}",
+        "hashtags": ["#CapCut", "#capcutpioneer", "#pioneertemplate",
+                     "#nammoi", "#2027"],
+    },
+}
+
+
+def make_caption(template_type: str, name: str,
+                 extra_tags: list[str] | None = None,
+                 lang: str = "en") -> str:
     """Build a preview caption for a template.
 
     Args:
         template_type: one of recap, beat, velocity, entrance, year.
         name: the template's public name, e.g. "2026 Is Over".
         extra_tags: optional niche hashtags appended after the defaults.
+        lang: "en" (default) or "vi" for Vietnamese caption presets.
 
     Returns:
         Two lines: the caption line, then the hashtag line.
     """
-    if template_type not in TEMPLATE_TYPES:
-        known = ", ".join(sorted(TEMPLATE_TYPES))
+    presets = {"en": TEMPLATE_TYPES, "vi": TEMPLATE_TYPES_VI}
+    if lang not in presets:
+        raise ValueError(f"unknown language {lang!r}; known: en, vi")
+    table = presets[lang]
+    if template_type not in table:
+        known = ", ".join(sorted(table))
         raise ValueError(f"unknown template type {template_type!r}; known: {known}")
-    spec = TEMPLATE_TYPES[template_type]
+    spec = table[template_type]
     line = spec["cta"].format(name=name.strip())
     tags = list(spec["hashtags"])
     seen = {tag.lower() for tag in tags}
